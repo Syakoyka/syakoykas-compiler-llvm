@@ -5,7 +5,7 @@
 Lexer::CharType Lexer::getCharType(char c) {
     if (std::isalpha(c) || c == '_') return CharType::CHAR_LETTER;
     if (std::isdigit(c)) return CharType::CHAR_DIGIT;
-    if (c == '+' || c == '-' || c == '*' || c == '=' || c == '<' || c == '>' || c == '!') return CharType::CHAR_OP;
+    if (c == '+' || c == '-' || c == '*' || c == '=' || c == '<' || c == '>' || c == '!' || c == '&' || c == '|') return CharType::CHAR_OP;
     if (c == '"') return CharType::CHAR_QUOTE;
     if (c == '/') return CharType::CHAR_SLASH;
     if (c == '.') return CharType::CHAR_DOT;
@@ -21,6 +21,7 @@ TokenType Lexer::classifyWord(const std::string& word) {
         {"if", TokenType::TOKEN_IF},
         {"else", TokenType::TOKEN_ELSE},
         {"let", TokenType::TOKEN_LET},
+        {"while", TokenType::TOKEN_WHILE},
         {"return", TokenType::TOKEN_RETURN}
     };
 
@@ -70,7 +71,7 @@ int Lexer::getPrefixLengthFrom(const std::string& s, int startPos, TokenType& ou
     else if (lastValidState == STATE_IDENTIFIER) outType = TokenType::TOKEN_IDENTIFIER;
     else if (lastValidState == STATE_STRING_END) outType = TokenType::TOKEN_STRING;
     else if (lastValidState == STATE_PUNCT) outType = TokenType::TOKEN_PUNCTUATION;
-    else if (lastValidState == STATE_OP) outType = TokenType::TOKEN_OPERATOR;
+    else if (lastValidState == STATE_OP || lastValidState == STATE_SLASH) outType = TokenType::TOKEN_OPERATOR;
     else if (lastValidState == STATE_COMMENT_LINE) outType = TokenType::TOKEN_ERROR;
     else outType = TokenType::TOKEN_ERROR;
 
@@ -110,12 +111,6 @@ std::vector<Token> Lexer::tokenize(const std::string& s) {
 
         if (matchLen > 0) {
             std::string lexeme = s.substr(i, matchLen);
-
-            if (lexeme.rfind("//", 0) == 0) {
-                i += matchLen;
-                column += matchLen;
-                continue;
-            }
 
             Token token;
             token.value = lexeme;

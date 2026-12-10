@@ -1,30 +1,37 @@
 #include "lexer.hpp"
+#include "parser.hpp"
+// #include "codegen.hpp" // Закомментировано: нет LLVM на этом ноутбуке
 #include <iostream>
-#include <vector>
 
 int main() {
-    std::string sourceCode = "def calculate x 10 if x else 0";
+    std::string sourceCode = 
+        "def main() {\n"
+        "    let x = 10;\n"
+        "    let y = 20;\n"
+        "    if (x < y) {\n"
+        "        let sum = x + y;\n"
+        "        return sum;\n"
+        "    } else {\n"
+        "        return 0;\n"
+        "    }\n"
+        "}\n";
 
-    std::cout << "Lexer Test" << std::endl;
-    std::cout << "Source code: " << sourceCode << std::endl;
+    std::cout << "=== Source Code ===\n" << sourceCode << "\n";
 
+    // 1. Лексический анализ
     std::vector<Token> tokens = Lexer::tokenize(sourceCode);
 
-    std::cout << "Tokens found: " << tokens.size() << std::endl;
-    for (const auto& token : tokens) {
-        std::cout << "  [Pos: " << token.position << "] -> Value: \"" << token.value << "\" (Type: ";
-        
-        switch (token.type) {
-            case TokenType::TOKEN_DEF: std::cout << "DEF"; break;
-            case TokenType::TOKEN_IF: std::cout << "IF"; break;
-            case TokenType::TOKEN_ELSE: std::cout << "ELSE"; break;
-            case TokenType::TOKEN_IDENTIFIER: std::cout << "IDENTIFIER"; break;
-            case TokenType::TOKEN_NUMBER: std::cout << "NUMBER"; break;
-            case TokenType::TOKEN_OPERATOR: std::cout << "OPERATOR"; break;
-            default: std::cout << "ERROR/UNKNOWN"; break;
-        }
-        std::cout << ")" << std::endl;
-    }
+    // 2. Синтаксический анализ
+    Parser parser(tokens);
+    std::vector<StmtPtr> ast = parser.parse();
+
+    std::cout << "=== AST Parsed Successfully ===" << std::endl;
+    std::cout << "Parsed root statements: " << ast.size() << std::endl;
+
+    // 3. Кодогенерацию вызовем вечером на устройстве с LLVM:
+    // CodeGen codegen;
+    // codegen.generate(ast);
+    // codegen.dumpIR();
 
     return 0;
 }

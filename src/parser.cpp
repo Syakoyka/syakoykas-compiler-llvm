@@ -91,6 +91,7 @@ void Parser::synchronize() {
             case TokenType::TOKEN_DEF:
             case TokenType::TOKEN_LET:
             case TokenType::TOKEN_IF:
+            case TokenType::TOKEN_WHILE:
             case TokenType::TOKEN_RETURN:
                 return;
             default:
