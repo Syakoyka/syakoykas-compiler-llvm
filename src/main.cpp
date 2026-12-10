@@ -1,37 +1,46 @@
 #include "lexer.hpp"
 #include "parser.hpp"
-// #include "codegen.hpp" // Закомментировано: нет LLVM на этом ноутбуке
+#include "codegen.hpp"
+#include <fstream>
 #include <iostream>
+#include <sstream>
+#include <string>
 
-int main() {
-    std::string sourceCode = 
-        "def main() {\n"
-        "    let x = 10;\n"
-        "    let y = 20;\n"
-        "    if (x < y) {\n"
-        "        let sum = x + y;\n"
-        "        return sum;\n"
-        "    } else {\n"
-        "        return 0;\n"
-        "    }\n"
-        "}\n";
+int main(int argc, char* argv[]) {
+    if (argc < 2) {
+        std::cerr << "Usage: " << argv[0] << " <input.dsl> [output.ll]\n";
+        return 1;
+    }
 
-    std::cout << "=== Source Code ===\n" << sourceCode << "\n";
+    std::string inputPath = argv[1];
+    std::ifstream file(inputPath);
+    if (!file.is_open()) {
+        std::cerr << "Error: Could not open file '" << inputPath << "'\n";
+        return 1;
+    }
 
-    // 1. Лексический анализ
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    std::string sourceCode = buffer.str();
+
     std::vector<Token> tokens = Lexer::tokenize(sourceCode);
 
-    // 2. Синтаксический анализ
     Parser parser(tokens);
     std::vector<StmtPtr> ast = parser.parse();
 
-    std::cout << "=== AST Parsed Successfully ===" << std::endl;
-    std::cout << "Parsed root statements: " << ast.size() << std::endl;
+    CodeGen codegen;
+    codegen.generate(ast);
 
-    // 3. Кодогенерацию вызовем вечером на устройстве с LLVM:
-    // CodeGen codegen;
-    // codegen.generate(ast);
-    // codegen.dumpIR();
+    if (argc >= 3) {
+        if (freopen(argv[2], "w", stdout) == nullptr) {
+            std::cerr << "Error: Could not open output file '" << argv[2] << "'\n";
+            return 1;
+        }
+        codegen.dumpIR();
+    }
+    else {
+        codegen.dumpIR();
+    }
 
     return 0;
 }
